@@ -1,0 +1,6 @@
+{
+  "name": "SeriallHarry",
+  "description": "Collector's storefront and custom resin figure atelier for the new Harry Potter television series — 1:6 scale figures, illuminated dioramas, wand replicas, and museum display cases.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

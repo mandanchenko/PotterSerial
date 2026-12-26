@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SeriallHarry — New Series Harry Potter Figures & Collector Store</title>
+    <meta
+      name="description"
+      content="Shop museum-grade 1:6 collector figures, illuminated Diagon Alley dioramas, wand replicas, and custom commissions from the new Harry Potter series at SeriallHarry London."
+    />
+    <meta
+      name="keywords"
+      content="SeriallHarry, Harry Potter new series figures, 1:6 scale resin statues, Diagon Alley diorama, Hogwarts house collectibles, wand replicas, collector display cases, London"
+    />
+    <meta name="geo.region" content="GB-LND" />
+    <meta name="geo.placename" content="London" />
+    <meta name="geo.position" content="51.5074;-0.1278" />
+    <meta name="ICBM" content="51.5074, -0.1278" />
+    <meta name="theme-color" content="#070B14" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SeriallHarry" />
+    <meta property="og:title" content="SeriallHarry — New Series Harry Potter Figures & Collector Store" />
+    <meta
+      property="og:description"
+      content="Museum-grade 1:6 resin figures, illuminated dioramas, turned wood wands, and custom commissions inspired by the new Harry Potter series."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SeriallHarry — New Series Harry Potter Figures & Collector Store" />
+    <meta
+      name="twitter:description"
+      content="Museum-grade 1:6 resin figures, illuminated dioramas, turned wood wands, and custom commissions inspired by the new Harry Potter series."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('seriallharry_theme');
+          var isDark = saved ? saved === 'dark' : true;
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add('dark');
+          } else {
+            root.classList.remove('dark');
+          }
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isDark ? '#070B14' : '#F7F6F2');
+        } catch (e) {}
+      })();
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Store",
+        "name": "SeriallHarry",
+        "description": "Collector's storefront and bespoke miniature resin figure atelier dedicated to the new Harry Potter television series.",
+        "telephone": "+44 20 7946 0934",
+        "email": "atelier@seriallharry.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "London",
+          "addressRegion": "England",
+          "addressCountry": "GB"
+        },
+        "areaServed": [
+          "London",
+          "Leavesden",
+          "Watford",
+          "Oxford",
+          "Edinburgh",
+          "United Kingdom",
+          "Worldwide"
+        ],
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            "opens": "09:00",
+            "closes": "19:00"
+          }
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "SeriallHarry Collector Catalog",
+          "itemListElement": [
+            { "@type": "OfferCatalog", "name": "Character Figures" },
+            { "@type": "OfferCatalog", "name": "Diorama Scenes" },
+            { "@type": "OfferCatalog", "name": "Prop Replicas" },
+            { "@type": "OfferCatalog", "name": "House Editions" },
+            { "@type": "OfferCatalog", "name": "Magical Creatures" },
+            { "@type": "OfferCatalog", "name": "Display Cases" }
+          ]
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-[#F7F6F2] text-slate-900 dark:bg-[#070B14] dark:text-slate-100 antialiased selection:bg-[#2563EB]/30">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
