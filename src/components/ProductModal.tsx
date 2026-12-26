@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import { localizeCategory, UI_STRINGS } from '../data/translations.ts';
+import type { Language } from '../data/translations.ts';
 import type { Product, ProductVariant, SiteContent } from '../types.ts';
 
 interface ProductModalProps {
   product: Product | null;
   content: SiteContent;
+  lang: Language;
   onClose: () => void;
   onAddToCart: (product: Product, variant: ProductVariant, quantity: number) => void;
 }
@@ -12,6 +15,7 @@ interface ProductModalProps {
 export const ProductModal: React.FC<ProductModalProps> = ({
   product,
   content,
+  lang,
   onClose,
   onAddToCart,
 }) => {
@@ -25,7 +29,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
       setQuantity(1);
       setAddedFeedback(false);
     }
-  }, [product]);
+  }, [product?.id]);
 
   useEffect(() => {
     if (!product) return;
@@ -38,6 +42,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
   if (!product) return null;
 
+  const t = UI_STRINGS[lang].modal;
   const activeVariant: ProductVariant =
     product.variants.find((v) => v.id === selectedVariantId) ||
     product.variants[0] || {
@@ -78,7 +83,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close product details"
+          aria-label={t.close}
           className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-950/60 text-white hover:bg-slate-950/85 transition-colors cursor-pointer"
         >
           <X className="h-4 w-4" />
@@ -99,7 +104,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             {product.specs.length > 0 ? (
               <div className="p-5 sm:p-6">
                 <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Collector Specifications
+                  {t.specsHeading}
                 </h4>
                 <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300">
                   {product.specs.map((spec, idx) => (
@@ -119,7 +124,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {/* Right: Contiguous purchase module */}
           <div className="lg:col-span-6 flex flex-col p-5 sm:p-7">
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              {product.category}
+              {localizeCategory(product.category, lang)}
               {product.badge ? ` · ${product.badge}` : ''}
               {' · '}
               <span className="font-mono">{activeVariant.sku}</span>
@@ -137,7 +142,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 {priceText}
               </span>
               <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                Turnaround: {activeVariant.turnaround}
+                {t.turnaround}: {activeVariant.turnaround}
               </span>
             </div>
 
@@ -149,7 +154,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             {product.variants.length > 0 ? (
               <div className="mt-6">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  Select Edition & Finish Tier
+                  {t.selectVariant}
                 </label>
                 <div className="mt-2.5 space-y-2">
                   {product.variants.map((variant) => {
@@ -186,7 +191,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
+                  aria-label={t.decreaseQty}
                   className="inline-flex h-11 w-10 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer"
                 >
                   <Minus className="h-4 w-4" />
@@ -197,7 +202,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(25, q + 1))}
-                  aria-label="Increase quantity"
+                  aria-label={t.increaseQty}
                   className="inline-flex h-11 w-10 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
@@ -213,15 +218,15 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 {addedFeedback ? (
                   <>
                     <Check className="h-4 w-4" />
-                    <span>Added to Cart</span>
+                    <span>{t.added}</span>
                   </>
                 ) : (
                   <>
                     <ShoppingBag className="h-4 w-4" />
                     <span>
                       {product.inStock
-                        ? `Add to Cart · ${cur}${(activeVariant.minPrice * quantity).toLocaleString()}`
-                        : 'Currently on Waitlist'}
+                        ? `${t.addToCart} · ${cur}${(activeVariant.minPrice * quantity).toLocaleString()}`
+                        : t.onWaitlist}
                     </span>
                   </>
                 )}

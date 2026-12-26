@@ -1,12 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, Loader2, MessageSquare, Phone, X } from 'lucide-react';
+import { UI_STRINGS } from '../data/translations.ts';
+import type { Language } from '../data/translations.ts';
 import type { SiteContent } from '../types.ts';
 
 interface FloatingContactWidgetProps {
   content: SiteContent;
+  lang: Language;
 }
 
-export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ content }) => {
+export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ content, lang }) => {
+  const t = UI_STRINGS[lang].contact;
   const [open, setOpen] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
@@ -42,7 +46,7 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
     e.preventDefault();
     setError('');
     if (!name.trim() || !phone.trim()) {
-      setError('Name and phone are required.');
+      setError(t.requiredError);
       return;
     }
 
@@ -66,7 +70,7 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Could not send request.');
+        setError(data.error || t.networkError);
         return;
       }
       setQuoteNumber(data.quoteNumber);
@@ -74,7 +78,7 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
       setPhone('');
       setNote('');
     } catch {
-      setError('Connection failed. Please try calling directly.');
+      setError(t.networkError);
     } finally {
       setSubmitting(false);
     }
@@ -90,13 +94,13 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
       {open ? (
         <div
           role="dialog"
-          aria-label="Contact studio"
+          aria-label={t.contactPrefix}
           className="mb-3 w-[min(92vw,340px)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto rounded-2xl border border-slate-900/15 dark:border-white/15 bg-[#F7F6F2] dark:bg-[#0B1220] p-4 shadow-2xl"
         >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-900/10 dark:border-white/10">
             <div>
               <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                Contact {content.businessName}
+                {t.contactPrefix} {content.businessName}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {content.operatingHours}
@@ -105,7 +109,7 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Close contact menu"
+              aria-label={t.close}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-900/8 dark:hover:bg-white/10 cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -119,7 +123,7 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
             >
               <span className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-[#2563EB] dark:text-[#22D3EE]" />
-                <span>Call Now</span>
+                <span>{t.callNow}</span>
               </span>
               <span className="font-mono tabular-nums text-xs text-slate-500 dark:text-slate-300">
                 {content.phone}
@@ -137,7 +141,7 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
             >
               <span className="flex items-center gap-2.5">
                 <MessageSquare className="h-4 w-4" />
-                <span>Leave a Request</span>
+                <span>{t.leaveRequest}</span>
               </span>
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -149,18 +153,18 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
                 <div className="space-y-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
                   <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span>Callback Requested</span>
+                    <span>{t.callbackRequested}</span>
                   </div>
                   <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-                    Reference <span className="font-mono font-bold">{quoteNumber}</span> saved. We
-                    will call you back shortly.
+                    {t.referenceSaved1} <span className="font-mono font-bold">{quoteNumber}</span>{' '}
+                    {t.referenceSaved2}
                   </p>
                   <a
                     href="#custom-calculator"
                     onClick={() => setOpen(false)}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] dark:text-[#22D3EE] hover:underline"
                   >
-                    <span>Open full cost estimator</span>
+                    <span>{t.openFullEstimator}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </a>
                 </div>
@@ -171,7 +175,7 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name *"
+                    placeholder={t.yourName}
                     className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/75 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                   <input
@@ -179,14 +183,14 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Phone number *"
+                    placeholder={t.phoneNumber}
                     className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/75 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                   <textarea
                     rows={2}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="Which figure or diorama are you interested in?"
+                    placeholder={t.interestPlaceholder}
                     className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/75 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                   {error ? (
@@ -198,7 +202,7 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
                     className="inline-flex w-full h-9 items-center justify-center gap-2 rounded-lg bg-slate-900 dark:bg-[#22D3EE] text-white dark:text-slate-950 text-xs font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
                   >
                     {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-                    <span>{submitting ? 'Sending...' : 'Request Callback'}</span>
+                    <span>{submitting ? t.sending : t.requestCallback}</span>
                   </button>
                 </form>
               )}
@@ -210,7 +214,7 @@ export const FloatingContactWidget: React.FC<FloatingContactWidgetProps> = ({ co
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label="Contact studio by phone or callback request"
+        aria-label={t.buttonAria}
         aria-expanded={open}
         className="relative inline-flex h-13 w-13 [@media(max-height:520px)]:h-11 [@media(max-height:520px)]:w-11 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-lg shadow-[#2563EB]/35 hover:bg-[#1D4ED8] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
       >

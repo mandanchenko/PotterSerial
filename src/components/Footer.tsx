@@ -1,22 +1,18 @@
 import React, { useState } from 'react';
 import { Loader2, Mail, MapPin, PackageSearch, Phone } from 'lucide-react';
 import { BrandLogo } from './BrandLogo.tsx';
-import type { OrderStatus, PublicOrderTrackResult, SiteContent } from '../types.ts';
+import { UI_STRINGS } from '../data/translations.ts';
+import type { Language } from '../data/translations.ts';
+import type { PublicOrderTrackResult, SiteContent } from '../types.ts';
 
 interface FooterProps {
   content: SiteContent;
+  lang: Language;
 }
 
-const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: 'Pending Studio Confirmation',
-  confirmed: 'Confirmed — Queued for Casting',
-  in_progress: 'In Production — Hand Painting',
-  ready: 'Ready for Insured Dispatch',
-  completed: 'Delivered / Completed',
-  cancelled: 'Cancelled',
-};
-
-export const Footer: React.FC<FooterProps> = ({ content }) => {
+export const Footer: React.FC<FooterProps> = ({ content, lang }) => {
+  const t = UI_STRINGS[lang].footer;
+  const nav = UI_STRINGS[lang].nav;
   const [orderInput, setOrderInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -34,12 +30,12 @@ export const Footer: React.FC<FooterProps> = ({ content }) => {
       const res = await fetch(`/api/orders/track/${encodeURIComponent(cleaned)}`);
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Order not found.');
+        setError(data.error || t.notFound);
         return;
       }
       setResult(data as PublicOrderTrackResult);
     } catch {
-      setError('Could not reach tracking service. Please try again.');
+      setError(t.networkError);
     } finally {
       setLoading(false);
     }
@@ -109,8 +105,8 @@ export const Footer: React.FC<FooterProps> = ({ content }) => {
                 type="text"
                 value={orderInput}
                 onChange={(e) => setOrderInput(e.target.value)}
-                placeholder="Enter order code (e.g. SH-ORD-261226-A1B2)"
-                aria-label="Order number"
+                placeholder={t.orderPlaceholder}
+                aria-label={t.orderAria}
                 className="flex-1 rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/75 px-3.5 py-2.5 font-mono text-sm text-slate-900 dark:text-white placeholder:font-sans placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
               />
               <button
@@ -119,7 +115,7 @@ export const Footer: React.FC<FooterProps> = ({ content }) => {
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                <span>Check Status</span>
+                <span>{t.checkStatus}</span>
               </button>
             </form>
 
@@ -134,23 +130,23 @@ export const Footer: React.FC<FooterProps> = ({ content }) => {
                     {result.orderNumber}
                   </span>
                   <span className="font-semibold text-[#2563EB] dark:text-[#22D3EE]">
-                    {ORDER_STATUS_LABELS[result.status] || result.status}
+                    {t.statuses[result.status] || result.status}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
                   <span className="font-mono tabular-nums">
-                    Items: {result.itemCount}
+                    {t.items}: {result.itemCount}
                   </span>
                   <span className="font-mono tabular-nums">
-                    Total: {content.currencySymbol}{result.total.toFixed(2)}
+                    {t.total}: {content.currencySymbol}{result.total.toFixed(2)}
                   </span>
                   <span>
-                    Updated: {new Date(result.updatedAt).toLocaleDateString()}
+                    {t.updated}: {new Date(result.updatedAt).toLocaleDateString()}
                   </span>
                 </div>
                 {result.workshopNote ? (
                   <p className="pt-1 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-                    Studio note: {result.workshopNote}
+                    {t.studioNote}: {result.workshopNote}
                   </p>
                 ) : null}
               </div>
@@ -160,20 +156,20 @@ export const Footer: React.FC<FooterProps> = ({ content }) => {
 
         <div className="mt-12 border-t border-slate-900/10 dark:border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <p>
-            © {new Date().getFullYear()} {content.businessName}. All rights reserved.
+            © {new Date().getFullYear()} {content.businessName}. {t.rights}
           </p>
           <div className="flex items-center gap-6">
             <a href="#catalog" className="hover:text-slate-900 dark:hover:text-white transition-colors">
-              Catalog
+              {nav.catalog}
             </a>
             <a href="#process" className="hover:text-slate-900 dark:hover:text-white transition-colors">
-              How It Works
+              {nav.process}
             </a>
             <a
               href="#custom-calculator"
               className="hover:text-slate-900 dark:hover:text-white transition-colors"
             >
-              Custom Quote
+              {nav.customQuote}
             </a>
             {content.socialUrl ? (
               <a

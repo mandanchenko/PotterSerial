@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
+import { localizeTurnaroundText, UI_STRINGS } from '../data/translations.ts';
+import type { Language } from '../data/translations.ts';
 import type {
   CommissionType,
   FinishTier,
@@ -10,29 +12,23 @@ import type {
 
 interface CustomQuoteCalculatorProps {
   content: SiteContent;
+  lang: Language;
 }
 
-const COMMISSION_OPTIONS: { value: CommissionType; label: string; sub: string }[] = [
-  { value: 'figure', label: 'Character Figure', sub: 'Full sculpted resin figure' },
-  { value: 'diorama', label: 'Episode Diorama', sub: 'Multi-piece architectural scene' },
-  { value: 'prop_replica', label: 'Prop Replica', sub: 'Turned wand or artifact' },
-  { value: 'display_case', label: 'Custom Display Case', sub: 'UV acrylic & LED vitrine' },
+const COMMISSION_VALUES: CommissionType[] = [
+  'figure',
+  'diorama',
+  'prop_replica',
+  'display_case',
 ];
 
-const SCALE_OPTIONS: { value: ScaleFormat; label: string }[] = [
-  { value: '1:12', label: '1:12 Desk' },
-  { value: '1:10', label: '1:10 Cabinet' },
-  { value: '1:6', label: '1:6 Collector' },
-  { value: '1:4', label: '1:4 Museum' },
-];
+const SCALE_VALUES: ScaleFormat[] = ['1:12', '1:10', '1:6', '1:4'];
 
-const FINISH_OPTIONS: { value: FinishTier; label: string; desc: string }[] = [
-  { value: 'collector', label: 'Collector Paint', desc: 'Clean matte-satin studio finish' },
-  { value: 'artisan', label: 'Artisan Patina', desc: 'Hand-weathered fabrics & washes' },
-  { value: 'museum', label: 'Museum Master', desc: 'Glass eyes, metallic leaf & proof card' },
-];
+const FINISH_VALUES: FinishTier[] = ['collector', 'artisan', 'museum'];
 
-export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ content }) => {
+export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ content, lang }) => {
+  const t = UI_STRINGS[lang].calculator;
+
   const [commissionType, setCommissionType] = useState<CommissionType>('figure');
   const [scaleFormat, setScaleFormat] = useState<ScaleFormat>('1:6');
   const [finishTier, setFinishTier] = useState<FinishTier>('artisan');
@@ -87,7 +83,7 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
     e.preventDefault();
     setError('');
     if (!customerName.trim() || !customerPhone.trim()) {
-      setError('Please enter your name and phone number so our studio can reach you.');
+      setError(t.requiredError);
       return;
     }
 
@@ -112,7 +108,7 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Could not submit commission request.');
+        setError(data.error || t.networkError);
         return;
       }
 
@@ -125,7 +121,7 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
       setCharacterOrScene('');
       setNotes('');
     } catch {
-      setError('Network error while submitting quote. Please try again.');
+      setError(t.networkError);
     } finally {
       setSubmitting(false);
     }
@@ -153,16 +149,17 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
           <div className="lg:col-span-7 space-y-6 rounded-2xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 p-5 sm:p-7 backdrop-blur-sm">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                1. Commission Type
+                {t.step1}
               </label>
               <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {COMMISSION_OPTIONS.map((opt) => {
-                  const active = commissionType === opt.value;
+                {COMMISSION_VALUES.map((val) => {
+                  const opt = t.commissionTypes[val];
+                  const active = commissionType === val;
                   return (
                     <button
-                      key={opt.value}
+                      key={val}
                       type="button"
-                      onClick={() => setCommissionType(opt.value)}
+                      onClick={() => setCommissionType(val)}
                       className={`rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
                         active
                           ? 'border-[#2563EB] dark:border-[#22D3EE] bg-[#2563EB]/10 dark:bg-[#22D3EE]/10'
@@ -183,23 +180,23 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                2. Scale Format
+                {t.step2}
               </label>
               <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {SCALE_OPTIONS.map((opt) => {
-                  const active = scaleFormat === opt.value;
+                {SCALE_VALUES.map((val) => {
+                  const active = scaleFormat === val;
                   return (
                     <button
-                      key={opt.value}
+                      key={val}
                       type="button"
-                      onClick={() => setScaleFormat(opt.value)}
+                      onClick={() => setScaleFormat(val)}
                       className={`rounded-lg border px-3 py-2.5 text-center text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'border-[#2563EB] bg-[#2563EB] text-white'
                           : 'border-slate-900/12 dark:border-white/12 text-slate-700 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/10'
                       }`}
                     >
-                      {opt.label}
+                      {t.scaleFormats[val]}
                     </button>
                   );
                 })}
@@ -208,16 +205,17 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                3. Finish & Paint Grade
+                {t.step3}
               </label>
               <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {FINISH_OPTIONS.map((opt) => {
-                  const active = finishTier === opt.value;
+                {FINISH_VALUES.map((val) => {
+                  const opt = t.finishTiers[val];
+                  const active = finishTier === val;
                   return (
                     <button
-                      key={opt.value}
+                      key={val}
                       type="button"
-                      onClick={() => setFinishTier(opt.value)}
+                      onClick={() => setFinishTier(val)}
                       className={`rounded-xl border px-3.5 py-3 text-left transition-colors cursor-pointer ${
                         active
                           ? 'border-[#2563EB] dark:border-[#22D3EE] bg-[#2563EB]/10 dark:bg-[#22D3EE]/10'
@@ -246,10 +244,10 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                 />
                 <span>
                   <span className="block text-sm font-medium text-slate-900 dark:text-white">
-                    Integrated Micro-LED Lighting
+                    {t.ledTitle}
                   </span>
                   <span className="block text-xs text-slate-500 dark:text-slate-400">
-                    USB-C warm/cool plinth illumination
+                    {t.ledDesc}
                   </span>
                 </span>
               </label>
@@ -263,10 +261,10 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                 />
                 <span>
                   <span className="block text-sm font-medium text-slate-900 dark:text-white">
-                    Engraved Brass Edition Plaque
+                    {t.plaqueTitle}
                   </span>
                   <span className="block text-xs text-slate-500 dark:text-slate-400">
-                    Custom inscription & serial code
+                    {t.plaqueDesc}
                   </span>
                 </span>
               </label>
@@ -277,7 +275,7 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
           <div className="lg:col-span-5 rounded-2xl border border-slate-900/12 dark:border-white/12 bg-white/90 dark:bg-slate-900/80 p-5 sm:p-7 backdrop-blur-sm">
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                Studio Estimate Range
+                {t.estimateHeading}
               </h3>
               {estimating ? (
                 <Loader2 className="h-4 w-4 animate-spin text-[#2563EB] dark:text-[#22D3EE]" />
@@ -287,13 +285,13 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
             {estimate ? (
               <div className="mt-4 space-y-2.5 border-b border-slate-900/10 dark:border-white/10 pb-5 text-sm">
                 <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                  <span>Sculpting & Studio Finish</span>
+                  <span>{t.sculptFinish}</span>
                   <span className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
                     {cur}{estimate.sculptMin}–{cur}{estimate.sculptMax}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                  <span>LED & Plaque Upgrades</span>
+                  <span>{t.upgrades}</span>
                   <span className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
                     {estimate.optionsMax > 0
                       ? `${cur}${estimate.optionsMin}–${cur}${estimate.optionsMax}`
@@ -301,7 +299,7 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                  <span>Insured Foam-Vault Dispatch</span>
+                  <span>{t.insuredDispatch}</span>
                   <span className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
                     {cur}{estimate.dispatchFee}
                   </span>
@@ -309,10 +307,10 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                 <div className="pt-2.5 border-t border-slate-900/8 dark:border-white/8 flex items-baseline justify-between">
                   <div>
                     <div className="font-semibold text-slate-900 dark:text-white">
-                      Estimated Total
+                      {t.estimatedTotal}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Turnaround: {estimate.turnaround}
+                      {t.turnaroundPrefix}: {localizeTurnaroundText(estimate.turnaround, lang)}
                     </div>
                   </div>
                   <div className="font-mono tabular-nums text-2xl font-bold text-[#2563EB] dark:text-[#22D3EE]">
@@ -326,20 +324,20 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
               <div className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2">
                 <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-semibold text-sm">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span>Commission Quote Logged</span>
+                  <span>{t.quoteLogged}</span>
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-                  Reference{' '}
+                  {t.quoteSavedPrefix}{' '}
                   <span className="font-mono font-semibold">{submittedQuote.quoteNumber}</span>{' '}
-                  has been saved ({cur}{submittedQuote.totalMin}–{cur}{submittedQuote.totalMax},{' '}
-                  {submittedQuote.turnaround}). Our London sculptors will follow up shortly.
+                  ({cur}{submittedQuote.totalMin}–{cur}{submittedQuote.totalMax},{' '}
+                  {localizeTurnaroundText(submittedQuote.turnaround, lang)}) {t.quoteSavedSuffix}
                 </p>
                 <button
                   type="button"
                   onClick={() => setSubmittedQuote(null)}
                   className="text-xs font-semibold text-[#2563EB] dark:text-[#22D3EE] hover:underline cursor-pointer"
                 >
-                  Submit another commission
+                  {t.submitAnother}
                 </button>
               </div>
             ) : (
@@ -349,14 +347,14 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                     htmlFor="calc-scene"
                     className="block text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
-                    Character, Creature, or Episode Scene
+                    {t.sceneLabel}
                   </label>
                   <input
                     id="calc-scene"
                     type="text"
                     value={characterOrScene}
                     onChange={(e) => setCharacterOrScene(e.target.value)}
-                    placeholder="e.g., Hermione in the Library, Episode 4"
+                    placeholder={t.scenePlaceholder}
                     className="mt-1 w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                 </div>
@@ -367,7 +365,7 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                       htmlFor="calc-name"
                       className="block text-xs font-medium text-slate-700 dark:text-slate-300"
                     >
-                      Your Name *
+                      {t.nameLabel}
                     </label>
                     <input
                       id="calc-name"
@@ -375,7 +373,7 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                       required
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="Full name"
+                      placeholder={t.namePlaceholder}
                       className="mt-1 w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                     />
                   </div>
@@ -384,7 +382,7 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                       htmlFor="calc-phone"
                       className="block text-xs font-medium text-slate-700 dark:text-slate-300"
                     >
-                      Phone Number *
+                      {t.phoneLabel}
                     </label>
                     <input
                       id="calc-phone"
@@ -403,14 +401,14 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                     htmlFor="calc-email"
                     className="block text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
-                    Email (optional)
+                    {t.emailLabel}
                   </label>
                   <input
                     id="calc-email"
                     type="email"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="collector@example.com"
+                    placeholder={t.emailPlaceholder}
                     className="mt-1 w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                 </div>
@@ -420,14 +418,14 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                     htmlFor="calc-notes"
                     className="block text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
-                    Reference Notes (pose, house colors, base engraving)
+                    {t.notesLabel}
                   </label>
                   <textarea
                     id="calc-notes"
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Share episode reference, pose preference, or shelf dimensions..."
+                    placeholder={t.notesPlaceholder}
                     className="mt-1 w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                 </div>
@@ -446,7 +444,7 @@ export const CustomQuoteCalculator: React.FC<CustomQuoteCalculatorProps> = ({ co
                   ) : (
                     <Send className="h-4 w-4" />
                   )}
-                  <span>{submitting ? 'Sending Request...' : 'Request Studio Quote'}</span>
+                  <span>{submitting ? t.sending : t.requestQuote}</span>
                 </button>
               </form>
             )}

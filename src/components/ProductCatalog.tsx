@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { ArrowRight, Compass, Search, X } from 'lucide-react';
 import { CATALOG_CATEGORIES } from '../data/defaults.ts';
+import { localizeCategory, UI_STRINGS } from '../data/translations.ts';
+import type { Language } from '../data/translations.ts';
 import type { Product, SiteContent } from '../types.ts';
 
 interface ProductCatalogProps {
   products: Product[];
   content: SiteContent;
+  lang: Language;
   selectedCategory: string;
   onSelectCategory: (category: string) => void;
   onSelectProduct: (product: Product) => void;
@@ -43,11 +46,13 @@ const ProductImage: React.FC<{ src: string; alt: string; title: string }> = ({
 export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   products,
   content,
+  lang,
   selectedCategory,
   onSelectCategory,
   onSelectProduct,
 }) => {
   const [query, setQuery] = useState('');
+  const t = UI_STRINGS[lang].catalog;
 
   const availableCategories = Array.from(
     new Set([...CATALOG_CATEGORIES, ...products.map((p) => p.category)])
@@ -63,6 +68,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
       product.title.toLowerCase().includes(normalizedQuery) ||
       product.shortDescription.toLowerCase().includes(normalizedQuery) ||
       product.category.toLowerCase().includes(normalizedQuery) ||
+      localizeCategory(product.category, lang).toLowerCase().includes(normalizedQuery) ||
       product.badge.toLowerCase().includes(normalizedQuery)
     );
   });
@@ -99,15 +105,15 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search figures, dioramas, wands..."
-              aria-label="Search catalog"
+              placeholder={t.searchPlaceholder}
+              aria-label={t.searchAria}
               className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white/80 dark:bg-slate-900/75 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#2563EB] dark:focus:border-[#22D3EE] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                aria-label="Clear search"
+                aria-label={t.clearSearch}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -137,7 +143,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                     : 'bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 hover:bg-slate-900/10 dark:hover:bg-white/12'
                 }`}
               >
-                {category}
+                {localizeCategory(category, lang)}
               </button>
             );
           })}
@@ -147,7 +153,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
         {filtered.length === 0 ? (
           <div className="mt-10 rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 p-10 text-center backdrop-blur-sm">
             <p className="text-base font-medium text-slate-900 dark:text-slate-100">
-              No catalog editions match your filter.
+              {t.noMatches}
             </p>
             <button
               type="button"
@@ -157,7 +163,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               }}
               className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer"
             >
-              Show All Editions
+              {t.showAll}
             </button>
           </div>
         ) : (
@@ -187,11 +193,11 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <span className="truncate">
-                      {product.category}
+                      {localizeCategory(product.category, lang)}
                       {product.badge ? ` · ${product.badge}` : ''}
                     </span>
                     <span className="shrink-0 font-medium text-slate-700 dark:text-slate-300">
-                      {product.inStock ? 'In Stock' : 'Waitlist'}
+                      {product.inStock ? t.inStock : t.waitlist}
                     </span>
                   </div>
 
@@ -222,18 +228,18 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             >
               <div>
                 <p className="text-xs font-medium text-[#2563EB] dark:text-[#22D3EE]">
-                  Bespoke Atelier Build · Made to Order
+                  {t.customKicker}
                 </p>
                 <h3 className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
-                  Commission a Custom Series Character or Episode Scene
+                  {t.customTitle}
                 </h3>
                 <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Looking for a specific Hogwarts house student, creature pose, 1:4 scale statue, or illuminated shelf diorama? Estimate your exact commission range in seconds.
+                  {t.customDesc}
                 </p>
               </div>
 
               <div className="mt-8 pt-4 border-t border-slate-900/10 dark:border-white/10 flex items-center justify-between text-sm font-semibold text-[#2563EB] dark:text-[#22D3EE]">
-                <span>Open Cost Estimator</span>
+                <span>{t.openEstimator}</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
               </div>
             </a>

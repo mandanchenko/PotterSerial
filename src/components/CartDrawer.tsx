@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { UI_STRINGS } from '../data/translations.ts';
+import type { Language } from '../data/translations.ts';
 import type { CartItem, SiteContent } from '../types.ts';
 
 interface CartDrawerProps {
   open: boolean;
   items: CartItem[];
   content: SiteContent;
+  lang: Language;
   onClose: () => void;
   onUpdateQty: (productId: string, variantId: string, quantity: number) => void;
   onRemoveItem: (productId: string, variantId: string) => void;
@@ -16,11 +19,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   open,
   items,
   content,
+  lang,
   onClose,
   onUpdateQty,
   onRemoveItem,
   onClearCart,
 }) => {
+  const t = UI_STRINGS[lang].cart;
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
@@ -62,7 +67,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     setError('');
     if (items.length === 0) return;
     if (!customerName.trim() || !customerPhone.trim() || !shippingAddress.trim()) {
-      setError('Please fill in your name, phone number, and shipping address.');
+      setError(t.requiredError);
       return;
     }
 
@@ -87,7 +92,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Could not place order.');
+        setError(data.error || t.networkError);
         return;
       }
 
@@ -99,7 +104,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       onClearCart();
       setDeliveryNotes('');
     } catch {
-      setError('Network error while submitting order. Please try again.');
+      setError(t.networkError);
     } finally {
       setSubmitting(false);
     }
@@ -109,7 +114,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Shopping cart and checkout"
+      aria-label={t.title}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -121,13 +126,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-[#2563EB] dark:text-[#22D3EE]" />
             <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-              Collector Cart
+              {t.title}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close cart"
+            aria-label={t.close}
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-900/8 dark:hover:bg-white/10 cursor-pointer"
           >
             <X className="h-4 w-4" />
@@ -140,19 +145,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 space-y-3">
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-semibold">
                 <CheckCircle2 className="h-5 w-5 shrink-0" />
-                <span>Order Confirmed</span>
+                <span>{t.orderConfirmed}</span>
               </div>
               <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                Your order{' '}
+                {t.orderText1}{' '}
                 <span className="font-mono font-bold">{orderConfirmation.orderNumber}</span>{' '}
-                for {orderConfirmation.itemCount} item(s) totaling{' '}
+                {t.orderText2} {orderConfirmation.itemCount} {t.orderText3}{' '}
                 <span className="font-mono tabular-nums font-bold">
                   {cur}{orderConfirmation.total.toFixed(2)}
                 </span>{' '}
-                is queued with our London atelier.
+                {t.orderQueued}
               </p>
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                Save your order code to check casting and courier status anytime in the Track Order section below.
+                {t.saveCodeHint}
               </p>
               <button
                 type="button"
@@ -162,17 +167,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 }}
                 className="inline-flex rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
               >
-                Continue Browsing
+                {t.continueBrowsing}
               </button>
             </div>
           ) : items.length === 0 ? (
             <div className="py-16 text-center">
               <ShoppingBag className="mx-auto h-10 w-10 text-slate-400" />
               <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-200">
-                Your collector cart is empty.
+                {t.emptyTitle}
               </p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Select any figure, diorama, or wand replica from the catalog to begin.
+                {t.emptyDesc}
               </p>
             </div>
           ) : (
@@ -181,15 +186,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="rounded-lg border border-slate-900/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-700 dark:text-slate-300">
                 {remainingForFree === 0 ? (
                   <span className="font-medium text-emerald-700 dark:text-emerald-300">
-                    Complimentary insured courier dispatch unlocked.
+                    {t.freeUnlocked}
                   </span>
                 ) : (
                   <span>
-                    Add{' '}
+                    {t.addPrefix}{' '}
                     <span className="font-mono tabular-nums font-semibold">
                       {cur}{remainingForFree.toFixed(2)}
                     </span>{' '}
-                    more for free insured dispatch (threshold {cur}
+                    {t.addMiddle} ({t.thresholdLabel} {cur}
                     {content.freeShippingThreshold}).
                   </span>
                 )}
@@ -263,17 +268,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               {/* Totals */}
               <div className="space-y-1.5 border-y border-slate-900/10 dark:border-white/10 py-3.5 text-sm">
                 <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                  <span>Subtotal</span>
+                  <span>{t.subtotal}</span>
                   <span className="font-mono tabular-nums">{cur}{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                  <span>Insured Dispatch</span>
+                  <span>{t.dispatch}</span>
                   <span className="font-mono tabular-nums">
-                    {shippingFee === 0 ? 'Free' : `${cur}${shippingFee.toFixed(2)}`}
+                    {shippingFee === 0 ? t.free : `${cur}${shippingFee.toFixed(2)}`}
                   </span>
                 </div>
                 <div className="flex justify-between pt-1.5 text-base font-bold text-slate-900 dark:text-white">
-                  <span>Total</span>
+                  <span>{t.total}</span>
                   <span className="font-mono tabular-nums">{cur}{total.toFixed(2)}</span>
                 </div>
                 <p className="pt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -284,14 +289,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               {/* Checkout Form */}
               <form onSubmit={handleCheckout} className="space-y-3">
                 <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                  Collector Dispatch Details
+                  {t.detailsHeading}
                 </h3>
                 <input
                   type="text"
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Full name *"
+                  placeholder={t.fullName}
                   className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -300,14 +305,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="Phone number *"
+                    placeholder={t.phone}
                     className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                   <input
                     type="email"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="Email (optional)"
+                    placeholder={t.emailOpt}
                     className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                 </div>
@@ -316,7 +321,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   required
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
-                  placeholder="Street address & city *"
+                  placeholder={t.address}
                   className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -324,14 +329,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     type="text"
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
-                    placeholder="Postal / ZIP code"
+                    placeholder={t.postalCode}
                     className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                   <input
                     type="text"
                     value={deliveryNotes}
                     onChange={(e) => setDeliveryNotes(e.target.value)}
-                    placeholder="Delivery note (optional)"
+                    placeholder={t.deliveryNote}
                     className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                 </div>
@@ -348,8 +353,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                   <span>
                     {submitting
-                      ? 'Confirming Order...'
-                      : `Place Order · ${cur}${total.toFixed(2)}`}
+                      ? t.confirming
+                      : `${t.placeOrder} · ${cur}${total.toFixed(2)}`}
                   </span>
                 </button>
               </form>

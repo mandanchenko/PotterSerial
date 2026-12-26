@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CATALOG_CATEGORIES } from '../data/defaults.ts';
+import { localizeCategory } from '../data/translations.ts';
+import type { Language } from '../data/translations.ts';
 import type { HeroMediaMode } from '../types.ts';
 
 interface HeroBrandShowcaseProps {
@@ -10,6 +12,7 @@ interface HeroBrandShowcaseProps {
   wordmarkPart2: string;
   wordmarkPart3: string;
   tagline: string;
+  lang: Language;
   isDark: boolean;
   onSelectCategory: (category: string) => void;
 }
@@ -22,6 +25,7 @@ export const HeroBrandShowcase: React.FC<HeroBrandShowcaseProps> = ({
   wordmarkPart2,
   wordmarkPart3,
   tagline,
+  lang,
   isDark,
   onSelectCategory,
 }) => {
@@ -322,7 +326,7 @@ export const HeroBrandShowcase: React.FC<HeroBrandShowcaseProps> = ({
             onClick={() => onSelectCategory(category)}
             className="whitespace-nowrap shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-900/[0.05] dark:bg-white/[0.06] hover:bg-[#2563EB] hover:text-white dark:hover:bg-[#22D3EE] dark:hover:text-slate-950 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#22D3EE]"
           >
-            {category}
+            {localizeCategory(category, lang)}
           </button>
         ))}
       </div>
