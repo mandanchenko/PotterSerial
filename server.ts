@@ -55,13 +55,18 @@ import {
 } from './src/server/uploads.ts';
 import type {
   AdminOverview,
+  LocalizedSiteFields,
   OrderItemSnapshot,
   OrderStatus,
   Product,
+  ProductTranslation,
+  ProductTranslationsMap,
   ProductVariant,
   PublicOrderTrackResult,
   QuoteStatus,
+  SecondaryLanguage,
   SiteContent,
+  SiteContentTranslationsMap,
 } from './src/types.ts';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -716,6 +721,8 @@ async function startServer(): Promise<void> {
       .filter(Boolean)
       .slice(0, 16);
 
+    const translations = sanitizeProductTranslations(body.translations);
+
     return {
       id,
       slug,
@@ -744,7 +751,136 @@ async function startServer(): Promise<void> {
                 turnaround: cleanString(body.turnaround, 80) || '5–8 business days',
               },
             ],
+      translations: Object.keys(translations).length > 0 ? translations : undefined,
     };
+  }
+
+  function sanitizeProductTranslations(raw: unknown): ProductTranslationsMap {
+    const out: ProductTranslationsMap = {};
+    if (!raw || typeof raw !== 'object') return out;
+    const record = raw as Record<string, unknown>;
+    const langs: SecondaryLanguage[] = ['uk', 'be'];
+    for (const lang of langs) {
+      const entry = record[lang];
+      if (!entry || typeof entry !== 'object') continue;
+      const e = entry as Record<string, unknown>;
+      const cleanEntry: ProductTranslation = {};
+      if (typeof e.title === 'string' && e.title.trim()) {
+        cleanEntry.title = cleanString(e.title, 160);
+      }
+      if (typeof e.badge === 'string') {
+        cleanEntry.badge = cleanString(e.badge, 60);
+      }
+      if (typeof e.shortDescription === 'string' && e.shortDescription.trim()) {
+        cleanEntry.shortDescription = cleanString(e.shortDescription, 360);
+      }
+      if (typeof e.fullDescription === 'string' && e.fullDescription.trim()) {
+        cleanEntry.fullDescription = cleanString(e.fullDescription, 2200);
+      }
+      if (typeof e.turnaround === 'string' && e.turnaround.trim()) {
+        cleanEntry.turnaround = cleanString(e.turnaround, 80);
+      }
+      if (Array.isArray(e.specs)) {
+        const cleanSpecs = e.specs
+          .map((s) => cleanString(s, 240))
+          .filter(Boolean)
+          .slice(0, 16);
+        if (cleanSpecs.length > 0) cleanEntry.specs = cleanSpecs;
+      }
+      if (e.variantLabels && typeof e.variantLabels === 'object') {
+        const cleanLabels: Record<string, string> = {};
+        for (const [vid, lbl] of Object.entries(e.variantLabels as Record<string, unknown>)) {
+          const cleanVid = cleanString(vid, 60);
+          const cleanLbl = cleanString(lbl, 140);
+          if (cleanVid && cleanLbl) cleanLabels[cleanVid] = cleanLbl;
+        }
+        if (Object.keys(cleanLabels).length > 0) {
+          cleanEntry.variantLabels = cleanLabels;
+        }
+      }
+      if (Object.keys(cleanEntry).length > 0) {
+        out[lang] = cleanEntry;
+      }
+    }
+    return out;
+  }
+
+  function sanitizeSiteTranslations(raw: unknown): SiteContentTranslationsMap {
+    const out: SiteContentTranslationsMap = {};
+    if (!raw || typeof raw !== 'object') return out;
+    const record = raw as Record<string, unknown>;
+    const langs: SecondaryLanguage[] = ['uk', 'be'];
+    const stringFields: (keyof LocalizedSiteFields)[] = [
+      'locationLine',
+      'serviceArea',
+      'operatingHours',
+      'paymentNote',
+      'heroHeadline',
+      'heroSubtitle',
+      'heroTagline',
+      'heroPrimaryCta',
+      'heroSecondaryCta',
+      'catalogHeading',
+      'catalogSubheading',
+      'processHeading',
+      'processSubheading',
+      'standardsHeading',
+      'calculatorHeading',
+      'calculatorSubheading',
+      'trackerHeading',
+      'trackerSubheading',
+      'footerTagline',
+    ];
+
+    for (const lang of langs) {
+      const entry = record[lang];
+      if (!entry || typeof entry !== 'object') continue;
+      const e = entry as Record<string, unknown>;
+      const cleanEntry: Partial<LocalizedSiteFields> = {};
+
+      for (const field of stringFields) {
+        if (typeof e[field] === 'string' && (e[field] as string).trim()) {
+          (cleanEntry as Record<string, unknown>)[field] = cleanString(e[field], 600);
+        }
+      }
+
+      if (Array.isArray(e.advantages) && e.advantages.length > 0) {
+        cleanEntry.advantages = e.advantages.slice(0, 6).map((item, idx) => {
+          const a = (item || {}) as Record<string, unknown>;
+          return {
+            index: cleanString(a.index, 12) || String(idx + 1).padStart(2, '0'),
+            title: cleanString(a.title, 120),
+            description: cleanString(a.description, 400),
+          };
+        });
+      }
+
+      if (Array.isArray(e.processSteps) && e.processSteps.length > 0) {
+        cleanEntry.processSteps = e.processSteps.slice(0, 6).map((item, idx) => {
+          const s = (item || {}) as Record<string, unknown>;
+          return {
+            step: cleanString(s.step, 12) || String(idx + 1).padStart(2, '0'),
+            title: cleanString(s.title, 120),
+            description: cleanString(s.description, 400),
+          };
+        });
+      }
+
+      if (Array.isArray(e.standards) && e.standards.length > 0) {
+        cleanEntry.standards = e.standards.slice(0, 6).map((item) => {
+          const st = (item || {}) as Record<string, unknown>;
+          return {
+            title: cleanString(st.title, 140),
+            detail: cleanString(st.detail, 450),
+          };
+        });
+      }
+
+      if (Object.keys(cleanEntry).length > 0) {
+        out[lang] = cleanEntry;
+      }
+    }
+    return out;
   }
 
   app.post('/api/admin/products', requireAdmin, (req: Request, res: Response) => {
@@ -759,8 +895,8 @@ async function startServer(): Promise<void> {
         INSERT INTO products (
           id, slug, title, category, short_description, full_description, image_url,
           badge, base_price, max_base_price, turnaround, in_stock, sort_order,
-          specs_json, variants_json, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          specs_json, variants_json, translations_json, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         product.id,
         product.slug,
@@ -777,6 +913,7 @@ async function startServer(): Promise<void> {
         product.sortOrder,
         JSON.stringify(product.specs),
         JSON.stringify(product.variants),
+        JSON.stringify(product.translations || {}),
         now,
         now
       );
@@ -805,7 +942,8 @@ async function startServer(): Promise<void> {
         UPDATE products SET
           slug = ?, title = ?, category = ?, short_description = ?, full_description = ?,
           image_url = ?, badge = ?, base_price = ?, max_base_price = ?, turnaround = ?,
-          in_stock = ?, sort_order = ?, specs_json = ?, variants_json = ?, updated_at = ?
+          in_stock = ?, sort_order = ?, specs_json = ?, variants_json = ?, translations_json = ?,
+          updated_at = ?
         WHERE id = ?
       `).run(
         product.slug,
@@ -822,6 +960,7 @@ async function startServer(): Promise<void> {
         product.sortOrder,
         JSON.stringify(product.specs),
         JSON.stringify(product.variants),
+        JSON.stringify(product.translations || {}),
         now,
         id
       );
@@ -862,12 +1001,24 @@ async function startServer(): Promise<void> {
       res.status(400).json({ error: 'Invalid hero video URL scheme.' });
       return;
     }
-    const merged = saveSiteContent({ ...getSiteContent(), ...incoming });
+    const sanitizedTranslations =
+      incoming.translations !== undefined
+        ? sanitizeSiteTranslations(incoming.translations)
+        : getSiteContent().translations;
+
+    const merged = saveSiteContent({
+      ...getSiteContent(),
+      ...incoming,
+      translations:
+        sanitizedTranslations && Object.keys(sanitizedTranslations).length > 0
+          ? sanitizedTranslations
+          : undefined,
+    });
     res.json(merged);
   });
 
   app.post('/api/admin/content/reset', requireAdmin, (_req: Request, res: Response) => {
-    const reset = saveSiteContent({ ...DEFAULT_SITE_CONTENT });
+    const reset = saveSiteContent({ ...DEFAULT_SITE_CONTENT, translations: undefined });
     res.json(reset);
   });
 

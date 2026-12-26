@@ -14,6 +14,7 @@ import type {
   OrderRecord,
   OrderStatus,
   Product,
+  ProductTranslationsMap,
   ProductVariant,
   QuoteStatus,
   ScaleFormat,
@@ -62,6 +63,7 @@ db.exec(`
     sort_order INTEGER NOT NULL DEFAULT 0,
     specs_json TEXT NOT NULL,
     variants_json TEXT NOT NULL,
+    translations_json TEXT NOT NULL DEFAULT '{}',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
@@ -124,6 +126,14 @@ db.exec(`
   );
 `);
 
+// Idempotent migration for existing SQLite databases on Railway Volumes
+const productColumns = db.prepare('PRAGMA table_info(products)').all() as unknown as {
+  name: string;
+}[];
+if (!productColumns.some((col) => col.name === 'translations_json')) {
+  db.exec(`ALTER TABLE products ADD COLUMN translations_json TEXT NOT NULL DEFAULT '{}'`);
+}
+
 export function seedDefaultsIfEmpty(): void {
   const now = new Date().toISOString();
 
@@ -162,8 +172,8 @@ export function seedDefaultProducts(): void {
     INSERT OR REPLACE INTO products (
       id, slug, title, category, short_description, full_description, image_url,
       badge, base_price, max_base_price, turnaround, in_stock, sort_order,
-      specs_json, variants_json, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      specs_json, variants_json, translations_json, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   for (const product of DEFAULT_PRODUCTS) {
@@ -183,6 +193,7 @@ export function seedDefaultProducts(): void {
       product.sortOrder,
       JSON.stringify(product.specs),
       JSON.stringify(product.variants),
+      JSON.stringify(product.translations || {}),
       now,
       now
     );
@@ -213,9 +224,11 @@ interface ProductRow {
   sort_order: number;
   specs_json: string;
   variants_json: string;
+  translations_json?: string;
 }
 
 export function mapProductRow(row: ProductRow): Product {
+  const translations = safeJsonParse<ProductTranslationsMap>(row.translations_json || '{}', {});
   return {
     id: row.id,
     slug: row.slug,
@@ -232,6 +245,7 @@ export function mapProductRow(row: ProductRow): Product {
     sortOrder: Number(row.sort_order),
     specs: safeJsonParse<string[]>(row.specs_json, []),
     variants: safeJsonParse<ProductVariant[]>(row.variants_json, []),
+    translations: Object.keys(translations).length > 0 ? translations : undefined,
   };
 }
 

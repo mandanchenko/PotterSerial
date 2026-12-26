@@ -1,3 +1,5 @@
+export type Language = 'en' | 'uk' | 'be';
+export type SecondaryLanguage = 'uk' | 'be';
 export type HeroMediaMode = 'showcase' | 'image' | 'video';
 
 export type OrderStatus =
@@ -29,6 +31,18 @@ export interface ProductVariant {
   turnaround: string;
 }
 
+export interface ProductTranslation {
+  title?: string;
+  badge?: string;
+  shortDescription?: string;
+  fullDescription?: string;
+  turnaround?: string;
+  specs?: string[];
+  variantLabels?: Record<string, string>;
+}
+
+export type ProductTranslationsMap = Partial<Record<SecondaryLanguage, ProductTranslation>>;
+
 export interface Product {
   id: string;
   slug: string;
@@ -45,6 +59,7 @@ export interface Product {
   sortOrder: number;
   specs: string[];
   variants: ProductVariant[];
+  translations?: ProductTranslationsMap;
 }
 
 export interface AdvantageItem {
@@ -64,30 +79,16 @@ export interface StandardItem {
   detail: string;
 }
 
-export interface SiteContent {
-  businessName: string;
-  wordmarkPart1: string;
-  wordmarkPart2: string;
-  wordmarkPart3: string;
+export interface LocalizedSiteFields {
   locationLine: string;
   serviceArea: string;
-  phone: string;
-  email: string;
-  socialUrl: string;
-  socialHandle: string;
   operatingHours: string;
-  currencySymbol: string;
-  freeShippingThreshold: number;
-  standardShippingFee: number;
   paymentNote: string;
   heroHeadline: string;
   heroSubtitle: string;
   heroTagline: string;
   heroPrimaryCta: string;
   heroSecondaryCta: string;
-  heroMediaMode: HeroMediaMode;
-  heroImageUrl: string;
-  heroVideoUrl: string;
   advantages: AdvantageItem[];
   catalogHeading: string;
   catalogSubheading: string;
@@ -101,6 +102,28 @@ export interface SiteContent {
   trackerHeading: string;
   trackerSubheading: string;
   footerTagline: string;
+}
+
+export type SiteContentTranslationsMap = Partial<
+  Record<SecondaryLanguage, Partial<LocalizedSiteFields>>
+>;
+
+export interface SiteContent extends LocalizedSiteFields {
+  businessName: string;
+  wordmarkPart1: string;
+  wordmarkPart2: string;
+  wordmarkPart3: string;
+  phone: string;
+  email: string;
+  socialUrl: string;
+  socialHandle: string;
+  currencySymbol: string;
+  freeShippingThreshold: number;
+  standardShippingFee: number;
+  heroMediaMode: HeroMediaMode;
+  heroImageUrl: string;
+  heroVideoUrl: string;
+  translations?: SiteContentTranslationsMap;
 }
 
 export interface CartItem {

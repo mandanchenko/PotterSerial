@@ -2,13 +2,15 @@ import { DEFAULT_PRODUCTS, DEFAULT_SITE_CONTENT } from './defaults.ts';
 import type {
   CommissionType,
   FinishTier,
+  Language,
+  LocalizedSiteFields,
   OrderStatus,
   Product,
   ScaleFormat,
   SiteContent,
 } from '../types.ts';
 
-export type Language = 'en' | 'uk' | 'be';
+export type { Language };
 
 export const LANGUAGE_OPTIONS: { code: Language; short: string; native: string }[] = [
   { code: 'en', short: 'EN', native: 'English' },
@@ -1146,17 +1148,45 @@ export function localizeTurnaroundText(raw: string, lang: Language): string {
 }
 
 /**
- * Localizes default CMS copy while preserving any custom admin edits.
+ * Localizes CMS copy for the active language.
+ * Priority:
+ *  1. Admin-saved per-language override in `content.translations[lang]`
+ *  2. Built-in UK/BE translation when the English field still matches DEFAULT_SITE_CONTENT
+ *  3. Base English field
  */
-export function localizeSiteContent(content: SiteContent, lang: Language): SiteContent {
+export function localizeSiteContent(
+  content: SiteContent,
+  lang: Language,
+  options?: { preserveEmptyOverrides?: boolean }
+): SiteContent {
   if (lang === 'en') return content;
+  const preserveEmpty = options?.preserveEmptyOverrides === true;
+  const custom = content.translations?.[lang];
   const tr = CONTENT_TRANSLATIONS[lang];
-  const pick = <K extends keyof SiteContent>(key: K): SiteContent[K] => {
+
+  const pick = <K extends keyof LocalizedSiteFields>(key: K): LocalizedSiteFields[K] => {
+    const customVal = custom?.[key];
+    if (customVal !== undefined) {
+      if (typeof customVal === 'string') {
+        if (preserveEmpty || customVal.trim().length > 0) {
+          return customVal as LocalizedSiteFields[K];
+        }
+      } else if (Array.isArray(customVal)) {
+        if (preserveEmpty || customVal.length > 0) {
+          return customVal as LocalizedSiteFields[K];
+        }
+      }
+    }
+
     const translated = tr[key];
-    if (translated === undefined) return content[key];
-    const isUneditedDefault =
-      JSON.stringify(content[key]) === JSON.stringify(DEFAULT_SITE_CONTENT[key]);
-    return isUneditedDefault ? (translated as SiteContent[K]) : content[key];
+    if (translated !== undefined) {
+      const isUneditedDefault =
+        JSON.stringify(content[key]) === JSON.stringify(DEFAULT_SITE_CONTENT[key]);
+      if (isUneditedDefault) {
+        return translated as LocalizedSiteFields[K];
+      }
+    }
+    return content[key];
   };
 
   return {
@@ -1187,52 +1217,85 @@ export function localizeSiteContent(content: SiteContent, lang: Language): SiteC
 }
 
 /**
- * Localizes seeded products while preserving admin-edited or newly created products.
+ * Localizes a product for the active language.
+ * Priority:
+ *  1. Admin-saved per-language override in `product.translations[lang]`
+ *  2. Built-in UK/BE overlay when the English field still matches DEFAULT_PRODUCTS
+ *  3. Base English field (with turnaround unit localization)
  */
-export function localizeProduct(product: Product, lang: Language): Product {
+export function localizeProduct(
+  product: Product,
+  lang: Language,
+  options?: { preserveEmptyOverrides?: boolean }
+): Product {
   if (lang === 'en') return product;
+  const preserveEmpty = options?.preserveEmptyOverrides === true;
+  const custom = product.translations?.[lang];
   const overlay = PRODUCT_TRANSLATIONS[lang]?.[product.id];
   const def = DEFAULT_PRODUCTS.find((p) => p.id === product.id);
-  if (!overlay || !def) {
-    return {
-      ...product,
-      turnaround: localizeTurnaroundText(product.turnaround, lang),
-      variants: product.variants.map((v) => ({
-        ...v,
-        turnaround: localizeTurnaroundText(v.turnaround, lang),
-      })),
-    };
-  }
+
+  const pickText = (
+    customVal: string | undefined,
+    overlayVal: string | undefined,
+    baseVal: string,
+    defVal: string | undefined,
+    fallbackTransform?: (v: string) => string
+  ): string => {
+    if (customVal !== undefined && (preserveEmpty || customVal.trim().length > 0)) {
+      return customVal;
+    }
+    if (overlayVal !== undefined && defVal !== undefined && baseVal === defVal) {
+      return overlayVal;
+    }
+    return fallbackTransform ? fallbackTransform(baseVal) : baseVal;
+  };
+
+  const specs =
+    custom?.specs !== undefined && (preserveEmpty || custom.specs.length > 0)
+      ? custom.specs
+      : overlay && def && JSON.stringify(product.specs) === JSON.stringify(def.specs)
+        ? overlay.specs
+        : product.specs;
 
   return {
     ...product,
-    title: product.title === def.title ? overlay.title : product.title,
-    badge: product.badge === def.badge ? overlay.badge : product.badge,
-    shortDescription:
-      product.shortDescription === def.shortDescription
-        ? overlay.shortDescription
-        : product.shortDescription,
-    fullDescription:
-      product.fullDescription === def.fullDescription
-        ? overlay.fullDescription
-        : product.fullDescription,
-    turnaround:
-      product.turnaround === def.turnaround
-        ? overlay.turnaround
-        : localizeTurnaroundText(product.turnaround, lang),
-    specs:
-      JSON.stringify(product.specs) === JSON.stringify(def.specs)
-        ? overlay.specs
-        : product.specs,
+    title: pickText(custom?.title, overlay?.title, product.title, def?.title),
+    badge: pickText(custom?.badge, overlay?.badge, product.badge, def?.badge),
+    shortDescription: pickText(
+      custom?.shortDescription,
+      overlay?.shortDescription,
+      product.shortDescription,
+      def?.shortDescription
+    ),
+    fullDescription: pickText(
+      custom?.fullDescription,
+      overlay?.fullDescription,
+      product.fullDescription,
+      def?.fullDescription
+    ),
+    turnaround: pickText(
+      custom?.turnaround,
+      overlay?.turnaround,
+      product.turnaround,
+      def?.turnaround,
+      (v) => localizeTurnaroundText(v, lang)
+    ),
+    specs,
     variants: product.variants.map((v) => {
-      const defVar = def.variants.find((dv) => dv.id === v.id);
-      const translatedLabel = overlay.variantLabels[v.id];
+      const customLabel = custom?.variantLabels?.[v.id];
+      const defVar = def?.variants.find((dv) => dv.id === v.id);
+      const overlayLabel = overlay?.variantLabels?.[v.id];
+
+      const label =
+        customLabel !== undefined && (preserveEmpty || customLabel.trim().length > 0)
+          ? customLabel
+          : defVar && v.label === defVar.label && overlayLabel
+            ? overlayLabel
+            : v.label;
+
       return {
         ...v,
-        label:
-          defVar && v.label === defVar.label && translatedLabel
-            ? translatedLabel
-            : v.label,
+        label,
         turnaround: localizeTurnaroundText(v.turnaround, lang),
       };
     }),
