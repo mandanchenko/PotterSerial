@@ -42,11 +42,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -120,12 +126,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       }}
       className="fixed inset-0 z-50 flex justify-end bg-slate-950/65 backdrop-blur-sm"
     >
-      <div className="flex h-full w-full max-w-md flex-col border-l border-slate-900/12 dark:border-white/12 bg-[#F7F6F2] dark:bg-[#0B1220] shadow-2xl">
+      <div className="flex h-[100dvh] w-full max-w-md flex-col border-l border-slate-900/12 dark:border-white/12 bg-[#F7F6F2] dark:bg-[#0B1220] shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-900/10 dark:border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-slate-900/10 dark:border-white/10 px-4 sm:px-5 h-14 sm:h-16 shrink-0">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-[#2563EB] dark:text-[#22D3EE]" />
-            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
               {t.title}
             </h2>
           </div>
@@ -133,14 +139,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-900/8 dark:hover:bg-white/10 cursor-pointer"
+            className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-900/8 dark:hover:bg-white/10 cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5 sm:h-4 sm:w-4" />
           </button>
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 sm:py-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] space-y-5">
           {orderConfirmation ? (
             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 space-y-3">
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-semibold">
@@ -222,27 +228,27 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           type="button"
                           onClick={() => onRemoveItem(item.productId, item.variantId)}
                           aria-label={`Remove ${item.title}`}
-                          className="text-slate-400 hover:text-rose-500 p-0.5 cursor-pointer"
+                          className="inline-flex h-9 w-9 -mr-1.5 -mt-1.5 items-center justify-center rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer shrink-0"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                         {item.variantLabel}
                       </p>
-                      <div className="mt-2 flex items-center justify-between">
-                        <div className="inline-flex items-center rounded-md border border-slate-900/15 dark:border-white/15">
+                      <div className="mt-2.5 flex items-center justify-between gap-2">
+                        <div className="inline-flex items-center rounded-lg border border-slate-900/15 dark:border-white/15">
                           <button
                             type="button"
                             onClick={() =>
                               onUpdateQty(item.productId, item.variantId, item.quantity - 1)
                             }
                             aria-label="Decrease quantity"
-                            className="p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer"
+                            className="inline-flex h-9 w-9 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer"
                           >
-                            <Minus className="h-3 w-3" />
+                            <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="w-7 text-center font-mono tabular-nums text-xs font-semibold">
+                          <span className="w-8 text-center font-mono tabular-nums text-xs font-semibold">
                             {item.quantity}
                           </span>
                           <button
@@ -251,9 +257,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               onUpdateQty(item.productId, item.variantId, item.quantity + 1)
                             }
                             aria-label="Increase quantity"
-                            className="p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer"
+                            className="inline-flex h-9 w-9 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer"
                           >
-                            <Plus className="h-3 w-3" />
+                            <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
                         <span className="font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-white">
@@ -294,50 +300,57 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <input
                   type="text"
                   required
+                  autoComplete="name"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder={t.fullName}
-                  className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl sm:rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
                     type="tel"
+                    inputMode="tel"
                     required
+                    autoComplete="tel"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder={t.phone}
-                    className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                    className="w-full min-h-[44px] rounded-xl sm:rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                   <input
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder={t.emailOpt}
-                    className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                    className="w-full min-h-[44px] rounded-xl sm:rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                 </div>
                 <input
                   type="text"
                   required
+                  autoComplete="street-address"
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
                   placeholder={t.address}
-                  className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl sm:rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
                     type="text"
+                    autoComplete="postal-code"
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
                     placeholder={t.postalCode}
-                    className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                    className="w-full min-h-[44px] rounded-xl sm:rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                   <input
                     type="text"
                     value={deliveryNotes}
                     onChange={(e) => setDeliveryNotes(e.target.value)}
                     placeholder={t.deliveryNote}
-                    className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                    className="w-full min-h-[44px] rounded-xl sm:rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950/70 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
                   />
                 </div>
 
@@ -348,7 +361,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full h-11 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 transition-colors cursor-pointer"
+                  className="inline-flex w-full h-12 sm:h-11 items-center justify-center gap-2 rounded-xl sm:rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white hover:bg-[#1D4ED8] active:scale-[0.98] disabled:opacity-60 transition-all cursor-pointer"
                 >
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                   <span>

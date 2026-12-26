@@ -166,7 +166,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 autoComplete="username"
                 value={loginUser}
                 onChange={(e) => setLoginUser(e.target.value)}
-                className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm"
+                className="w-full min-h-[44px] rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm"
               />
             </div>
 
@@ -181,7 +181,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 autoComplete={authStatus?.needsSetup ? 'new-password' : 'current-password'}
                 value={loginPass}
                 onChange={(e) => setLoginPass(e.target.value)}
-                className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm"
+                className="w-full min-h-[44px] rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-base sm:text-sm"
               />
             </div>
 
@@ -192,7 +192,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <button
               type="submit"
               disabled={authLoading || !authStatus}
-              className="inline-flex w-full h-11 items-center justify-center gap-2 rounded-lg bg-[#2563EB] text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 cursor-pointer"
+              className="inline-flex w-full h-12 sm:h-11 items-center justify-center gap-2 rounded-lg bg-[#2563EB] text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 cursor-pointer"
             >
               {authLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               <span>
@@ -223,24 +223,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     <div className="min-h-screen bg-[#F7F6F2] dark:bg-[#070B14] text-slate-900 dark:text-slate-100">
       {/* Top Bar */}
       <header className="sticky top-0 z-20 border-b border-slate-900/10 dark:border-white/10 bg-[#F7F6F2]/90 dark:bg-[#070B14]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 h-16">
-          <div className="flex items-center gap-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 h-14 sm:h-16">
+          <div className="flex items-center gap-3 min-w-0">
             <BrandLogo
               part1={cmsContent.wordmarkPart1}
               part2={cmsContent.wordmarkPart2}
               part3={cmsContent.wordmarkPart3}
               size="sm"
             />
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="hidden md:inline text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
               Studio Console · {username}
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onExitAdmin}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-900/15 dark:border-white/15 px-3 text-xs font-semibold hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer"
+              className="inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-lg border border-slate-900/15 dark:border-white/15 px-2.5 sm:px-3 text-xs font-semibold hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Storefront</span>
@@ -251,18 +251,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 setToken('');
                 setUsername('');
               }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-white/10 px-3 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+              className="inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-white/10 px-2.5 sm:px-3 text-xs font-semibold text-white hover:opacity-90 cursor-pointer whitespace-nowrap"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Sign Out</span>
+              <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
-        {/* Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 py-4 sm:py-6 pb-safe space-y-5 sm:space-y-6">
+        {/* Tabs: edge-to-edge swipe rail on mobile */}
+        <div className="-mx-3 px-3 sm:mx-0 sm:px-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar snap-x pb-1">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -270,10 +270,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                className={`snap-start inline-flex min-h-[42px] sm:min-h-[38px] items-center gap-2 whitespace-nowrap shrink-0 rounded-xl sm:rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#2563EB] text-white'
-                    : 'bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 hover:bg-slate-900/10 dark:hover:bg-white/12'
+                    : 'bg-slate-900/[0.06] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 hover:bg-slate-900/10 dark:hover:bg-white/12'
                 }`}
               >
                 {tab.icon}
@@ -290,34 +290,34 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         ) : null}
 
         {activeTab === 'overview' && overview ? (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 p-5">
+          <div className="space-y-5 sm:space-y-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 p-4 sm:p-5">
                 <div className="text-xs text-slate-500">Total Revenue</div>
-                <div className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#2563EB] dark:text-[#22D3EE]">
+                <div className="mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold text-[#2563EB] dark:text-[#22D3EE]">
                   {cur}{overview.totalRevenue.toFixed(2)}
                 </div>
                 <div className="mt-1 text-xs text-slate-500">
                   {overview.totalOrders} total order(s)
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 p-5">
+              <div className="rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 p-4 sm:p-5">
                 <div className="text-xs text-slate-500">Active Orders</div>
-                <div className="mt-1 font-mono tabular-nums text-2xl font-bold">
+                <div className="mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold">
                   {overview.pendingOrders}
                 </div>
                 <div className="mt-1 text-xs text-slate-500">Pending & confirmed</div>
               </div>
-              <div className="rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 p-5">
-                <div className="text-xs text-slate-500">Custom Quotes & Callbacks</div>
-                <div className="mt-1 font-mono tabular-nums text-2xl font-bold">
+              <div className="rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 p-4 sm:p-5">
+                <div className="text-xs text-slate-500">Quotes & Callbacks</div>
+                <div className="mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold">
                   {overview.totalQuotes}
                 </div>
                 <div className="mt-1 text-xs text-slate-500">{overview.newQuotes} new inquiry(s)</div>
               </div>
-              <div className="rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 p-5">
+              <div className="rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 p-4 sm:p-5">
                 <div className="text-xs text-slate-500">Catalog Editions</div>
-                <div className="mt-1 font-mono tabular-nums text-2xl font-bold">
+                <div className="mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold">
                   {overview.inStockProducts} / {overview.totalProducts}
                 </div>
                 <div className="mt-1 text-xs text-slate-500">Currently in stock</div>

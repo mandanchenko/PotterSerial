@@ -259,65 +259,67 @@ export default function App() {
 
         <main className="flex-1">
           {/* Hero Section: Open borderless composition */}
-          <section className="px-4 sm:px-6 pt-8 sm:pt-14 pb-12 sm:pb-16 [@media(max-height:520px)]:pt-4 [@media(max-height:520px)]:pb-8">
+          <section className="px-4 sm:px-6 pt-5 sm:pt-14 pb-10 sm:pb-16 [@media(max-height:520px)]:pt-4 [@media(max-height:520px)]:pb-8">
             <div className="mx-auto max-w-7xl">
-              <div className="grid grid-cols-1 lg:grid-cols-12 [@media(max-height:520px)_and_(min-width:540px)]:grid-cols-12 gap-8 lg:gap-10 [@media(max-height:520px)]:gap-5 items-center">
+              <div className="grid grid-cols-1 lg:grid-cols-12 [@media(max-height:520px)_and_(min-width:540px)]:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 [@media(max-height:520px)]:gap-5 items-center">
                 {/* Text column */}
-                <div className="order-2 lg:order-1 [@media(max-height:520px)_and_(min-width:540px)]:order-1 lg:col-span-6 [@media(max-height:520px)_and_(min-width:540px)]:col-span-6 space-y-5 [@media(max-height:520px)]:space-y-3">
+                <div className="order-2 lg:order-1 [@media(max-height:520px)_and_(min-width:540px)]:order-1 lg:col-span-6 [@media(max-height:520px)_and_(min-width:540px)]:col-span-6 space-y-4 sm:space-y-5 [@media(max-height:520px)]:space-y-3">
                   <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span>{localizedContent.locationLine}</span>
                     <span aria-hidden="true">·</span>
                     <a
                       href={telHref}
-                      className="font-mono tabular-nums text-[#2563EB] dark:text-[#22D3EE] hover:underline"
+                      className="font-mono tabular-nums text-[#2563EB] dark:text-[#22D3EE] hover:underline py-0.5"
                     >
                       {localizedContent.phone}
                     </a>
                   </p>
 
-                  <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.25rem] [@media(max-height:520px)]:text-2xl font-extrabold tracking-tight leading-[1.08] text-slate-950 dark:text-white [text-wrap:balance]">
+                  <h1 className="font-display text-[1.75rem] sm:text-5xl lg:text-[3.25rem] [@media(max-height:520px)]:text-2xl font-extrabold tracking-tight leading-[1.1] text-slate-950 dark:text-white [text-wrap:balance]">
                     {localizedContent.heroHeadline}
                   </h1>
 
-                  <p className="text-base sm:text-lg [@media(max-height:520px)]:text-xs leading-relaxed text-slate-600 dark:text-slate-300 max-w-xl">
+                  <p className="text-[15px] sm:text-lg [@media(max-height:520px)]:text-xs leading-relaxed text-slate-600 dark:text-slate-300 max-w-xl">
                     {localizedContent.heroSubtitle}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-3 [@media(max-height:520px)]:gap-2 pt-1">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 [@media(max-height:520px)]:flex-row [@media(max-height:520px)]:gap-2 pt-1">
                     <a
                       href="#catalog"
-                      className="inline-flex h-11 [@media(max-height:520px)]:h-9 items-center gap-2 rounded-lg bg-[#2563EB] px-5 [@media(max-height:520px)]:px-3.5 text-sm [@media(max-height:520px)]:text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex h-12 sm:h-11 w-full sm:w-auto [@media(max-height:520px)]:w-auto [@media(max-height:520px)]:h-9 items-center justify-center gap-2 rounded-xl sm:rounded-lg bg-[#2563EB] px-5 [@media(max-height:520px)]:px-3.5 text-sm [@media(max-height:520px)]:text-xs font-semibold text-white hover:bg-[#1D4ED8] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                     >
                       <span>{localizedContent.heroPrimaryCta}</span>
                       <ArrowRight className="h-4 w-4" />
                     </a>
 
-                    <a
-                      href="#custom-calculator"
-                      className="inline-flex h-11 [@media(max-height:520px)]:h-9 items-center gap-2 rounded-lg border border-slate-900/20 dark:border-white/20 px-4 [@media(max-height:520px)]:px-3 text-sm [@media(max-height:520px)]:text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-900/5 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <span>{localizedContent.heroSecondaryCta}</span>
-                    </a>
-
-                    <a
-                      href={telHref}
-                      className="inline-flex h-11 [@media(max-height:520px)]:h-9 items-center gap-2 rounded-lg border border-slate-900/15 dark:border-white/15 px-3.5 text-sm [@media(max-height:520px)]:text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#2563EB] dark:hover:border-[#22D3EE] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <Phone className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#22D3EE]" />
-                      <span>{heroUi.callStudio}</span>
-                    </a>
-
-                    {localizedContent.socialUrl ? (
+                    <div className="flex items-center gap-2 sm:contents">
                       <a
-                        href={localizedContent.socialUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Follow ${localizedContent.businessName} on Instagram`}
-                        className="inline-flex h-11 w-11 [@media(max-height:520px)]:h-9 [@media(max-height:520px)]:w-9 items-center justify-center rounded-lg border border-slate-900/15 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:border-[#2563EB] dark:hover:border-[#22D3EE] transition-colors shrink-0"
+                        href="#custom-calculator"
+                        className="inline-flex flex-1 sm:flex-none h-11 [@media(max-height:520px)]:h-9 items-center justify-center gap-2 rounded-xl sm:rounded-lg border border-slate-900/20 dark:border-white/20 px-3.5 sm:px-4 [@media(max-height:520px)]:px-3 text-xs sm:text-sm [@media(max-height:520px)]:text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-900/5 dark:hover:bg-white/10 active:scale-[0.98] transition-all whitespace-nowrap truncate"
                       >
-                        <Instagram className="h-4 w-4" />
+                        <span className="truncate">{localizedContent.heroSecondaryCta}</span>
                       </a>
-                    ) : null}
+
+                      <a
+                        href={telHref}
+                        className="inline-flex h-11 [@media(max-height:520px)]:h-9 items-center justify-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-lg border border-slate-900/15 dark:border-white/15 px-3 sm:px-3.5 text-xs sm:text-sm [@media(max-height:520px)]:text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#2563EB] dark:hover:border-[#22D3EE] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#22D3EE] shrink-0" />
+                        <span>{heroUi.callStudio}</span>
+                      </a>
+
+                      {localizedContent.socialUrl ? (
+                        <a
+                          href={localizedContent.socialUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Follow ${localizedContent.businessName} on Instagram`}
+                          className="inline-flex h-11 w-11 [@media(max-height:520px)]:h-9 [@media(max-height:520px)]:w-9 items-center justify-center rounded-xl sm:rounded-lg border border-slate-900/15 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:border-[#2563EB] dark:hover:border-[#22D3EE] active:scale-[0.98] transition-all shrink-0"
+                        >
+                          <Instagram className="h-4 w-4" />
+                        </a>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
 
@@ -339,16 +341,16 @@ export default function App() {
               </div>
 
               {/* 01-04 Key Advantages Strip: strictly transparent, zero outer borders, zero dividers */}
-              <div className="mt-14 sm:mt-20 [@media(max-height:520px)]:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 bg-transparent">
+              <div className="mt-10 sm:mt-20 [@media(max-height:520px)]:mt-8 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-8 bg-transparent">
                 {localizedContent.advantages.map((adv) => (
-                  <div key={adv.index} className="bg-transparent space-y-2">
+                  <div key={adv.index} className="bg-transparent space-y-1.5 sm:space-y-2">
                     <div className="font-mono tabular-nums text-xs font-semibold text-[#2563EB] dark:text-[#22D3EE]">
                       {adv.index}
                     </div>
-                    <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
+                    <h2 className="font-display text-sm sm:text-base font-bold leading-snug text-slate-950 dark:text-white">
                       {adv.title}
                     </h2>
-                    <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                       {adv.description}
                     </p>
                   </div>

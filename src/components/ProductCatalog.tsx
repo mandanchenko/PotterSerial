@@ -82,20 +82,20 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   return (
     <section
       id="catalog"
-      className="relative z-10 scroll-mt-20 py-16 sm:py-24 px-4 sm:px-6"
+      className="relative z-10 scroll-mt-16 sm:scroll-mt-20 py-12 sm:py-24 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 [text-wrap:balance]">
               {content.catalogHeading}
             </h2>
-            <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="mt-2.5 sm:mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               {content.catalogSubheading}
             </p>
           </div>
 
-          {/* Search input */}
+          {/* Search input: text-base on mobile prevents iOS Safari zoom on focus */}
           <div className="relative w-full lg:w-80 shrink-0">
             <Search
               aria-hidden="true"
@@ -107,14 +107,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.searchPlaceholder}
               aria-label={t.searchAria}
-              className="w-full rounded-lg border border-slate-900/15 dark:border-white/15 bg-white/80 dark:bg-slate-900/75 py-2.5 pl-10 pr-9 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#2563EB] dark:focus:border-[#22D3EE] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+              className="w-full min-h-[44px] rounded-xl sm:rounded-lg border border-slate-900/15 dark:border-white/15 bg-white/85 dark:bg-slate-900/75 py-2.5 pl-10 pr-11 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#2563EB] dark:focus:border-[#22D3EE] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label={t.clearSearch}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -122,11 +122,11 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           </div>
         </div>
 
-        {/* Category Filter Tabs */}
+        {/* Category Filter Tabs: edge-to-edge swipe rail on mobile */}
         <div
           role="tablist"
           aria-label="Catalog categories"
-          className="mt-8 flex items-center gap-1.5 overflow-x-auto pb-2"
+          className="mt-6 sm:mt-8 -mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto no-scrollbar snap-x pb-1"
         >
           {['All', ...availableCategories].map((category) => {
             const active = selectedCategory === category;
@@ -137,10 +137,10 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelectCategory(category)}
-                className={`whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                className={`snap-start whitespace-nowrap shrink-0 min-h-[42px] sm:min-h-[38px] rounded-xl sm:rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-all active:scale-[0.97] cursor-pointer ${
                   active
                     ? 'bg-[#2563EB] text-white'
-                    : 'bg-slate-900/[0.05] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 hover:bg-slate-900/10 dark:hover:bg-white/12'
+                    : 'bg-slate-900/[0.06] dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 hover:bg-slate-900/10 dark:hover:bg-white/12'
                 }`}
               >
                 {localizeCategory(category, lang)}
@@ -151,7 +151,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
         {/* Catalog Grid */}
         {filtered.length === 0 ? (
-          <div className="mt-10 rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 p-10 text-center backdrop-blur-sm">
+          <div className="mt-8 sm:mt-10 rounded-2xl sm:rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 p-8 sm:p-10 text-center backdrop-blur-sm">
             <p className="text-base font-medium text-slate-900 dark:text-slate-100">
               {t.noMatches}
             </p>
@@ -161,13 +161,13 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 setQuery('');
                 onSelectCategory('All');
               }}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl sm:rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] active:scale-[0.98] transition-all cursor-pointer"
             >
               {t.showAll}
             </button>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((product) => (
               <article
                 key={product.id}
@@ -180,7 +180,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 }}
                 tabIndex={0}
                 role="button"
-                className="group flex flex-col overflow-hidden rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/45 dark:hover:border-[#22D3EE]/45 hover:shadow-lg hover:shadow-slate-950/5 dark:hover:shadow-black/30 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="group flex flex-col overflow-hidden rounded-2xl sm:rounded-xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-slate-900/75 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] hover:border-[#2563EB]/45 dark:hover:border-[#22D3EE]/45 hover:shadow-lg hover:shadow-slate-950/5 dark:hover:shadow-black/30 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               >
                 <div className="aspect-[4/3] w-full overflow-hidden bg-slate-200 dark:bg-slate-950">
                   <ProductImage
@@ -190,7 +190,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   />
                 </div>
 
-                <div className="flex flex-1 flex-col p-5">
+                <div className="flex flex-1 flex-col p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <span className="truncate">
                       {localizeCategory(product.category, lang)}
@@ -201,15 +201,15 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                     </span>
                   </div>
 
-                  <h3 className="mt-2 font-display text-lg font-semibold leading-snug text-slate-900 dark:text-slate-50 group-hover:text-[#2563EB] dark:group-hover:text-[#22D3EE] transition-colors">
+                  <h3 className="mt-1.5 sm:mt-2 font-display text-base sm:text-lg font-semibold leading-snug text-slate-900 dark:text-slate-50 group-hover:text-[#2563EB] dark:group-hover:text-[#22D3EE] transition-colors">
                     {product.title}
                   </h3>
 
-                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                  <p className="mt-1.5 sm:mt-2 text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
                     {product.shortDescription}
                   </p>
 
-                  <div className="mt-auto pt-4 flex items-baseline justify-between gap-3 border-t border-slate-900/8 dark:border-white/8">
+                  <div className="mt-auto pt-3.5 sm:pt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-slate-900/8 dark:border-white/8">
                     <span className="font-mono tabular-nums text-base font-semibold text-slate-900 dark:text-white">
                       {formatRange(product.basePrice, product.maxBasePrice)}
                     </span>
@@ -224,21 +224,21 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             {/* Highlighted Custom Commission Card */}
             <a
               href="#custom-calculator"
-              className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#2563EB]/35 dark:border-[#22D3EE]/35 bg-gradient-to-br from-[#2563EB]/[0.09] via-white/80 to-[#22D3EE]/[0.08] dark:from-[#2563EB]/20 dark:via-slate-900/80 dark:to-[#22D3EE]/10 p-6 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB] dark:hover:border-[#22D3EE]"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-xl border border-[#2563EB]/35 dark:border-[#22D3EE]/35 bg-gradient-to-br from-[#2563EB]/[0.09] via-white/80 to-[#22D3EE]/[0.08] dark:from-[#2563EB]/20 dark:via-slate-900/80 dark:to-[#22D3EE]/10 p-5 sm:p-6 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] hover:border-[#2563EB] dark:hover:border-[#22D3EE]"
             >
               <div>
                 <p className="text-xs font-medium text-[#2563EB] dark:text-[#22D3EE]">
                   {t.customKicker}
                 </p>
-                <h3 className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
+                <h3 className="mt-2.5 sm:mt-3 font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
                   {t.customTitle}
                 </h3>
-                <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="mt-2.5 sm:mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t.customDesc}
                 </p>
               </div>
 
-              <div className="mt-8 pt-4 border-t border-slate-900/10 dark:border-white/10 flex items-center justify-between text-sm font-semibold text-[#2563EB] dark:text-[#22D3EE]">
+              <div className="mt-6 sm:mt-8 pt-4 border-t border-slate-900/10 dark:border-white/10 flex items-center justify-between text-sm font-semibold text-[#2563EB] dark:text-[#22D3EE]">
                 <span>{t.openEstimator}</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
               </div>

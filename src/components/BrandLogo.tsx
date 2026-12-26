@@ -13,14 +13,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   part3 = '',
   size = 'md',
 }) => {
-  const iconClass = size === 'sm' ? 'h-7 w-7' : 'h-8 w-8 [@media(max-height:520px)]:h-7 [@media(max-height:520px)]:w-7';
+  const iconClass =
+    size === 'sm'
+      ? 'h-7 w-7'
+      : 'h-7 w-7 sm:h-8 sm:w-8 [@media(max-height:520px)]:h-7 [@media(max-height:520px)]:w-7';
   const textClass =
     size === 'sm'
-      ? 'text-base'
-      : 'text-lg [@media(max-height:520px)]:text-base';
+      ? 'text-[15px] sm:text-base'
+      : 'text-base sm:text-lg [@media(max-height:520px)]:text-base';
 
   return (
-    <span className="group inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none">
+    <span className="group inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 select-none">
       <svg
         viewBox="0 0 48 48"
         fill="none"

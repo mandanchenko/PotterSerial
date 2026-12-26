@@ -3,7 +3,11 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm ci --include=dev || npm install
+RUN if [ -f package-lock.json ]; then \
+      npm ci --include=dev --no-audit --no-fund; \
+    else \
+      npm install --include=dev --no-audit --no-fund --legacy-peer-deps; \
+    fi
 
 COPY index.html tsconfig.json vite.config.ts ./
 COPY public ./public
@@ -20,7 +24,11 @@ ENV PORT=3000
 ENV DATA_DIR=/app/data
 
 COPY package.json package-lock.json* ./
-RUN npm ci --omit=dev || npm install --omit=dev
+RUN if [ -f package-lock.json ]; then \
+      npm ci --omit=dev --no-audit --no-fund; \
+    else \
+      npm install --omit=dev --no-audit --no-fund --legacy-peer-deps; \
+    fi
 
 COPY --from=builder /app/dist ./dist
 COPY server.ts ./server.ts

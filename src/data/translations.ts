@@ -59,6 +59,10 @@ export interface UiStrings {
     cart: string;
     lightMode: string;
     darkMode: string;
+    openMenu: string;
+    closeMenu: string;
+    language: string;
+    theme: string;
   };
   hero: {
     callStudio: string;
@@ -197,6 +201,10 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       cart: 'Cart',
       lightMode: 'Switch to light mode',
       darkMode: 'Switch to dark mode',
+      openMenu: 'Open navigation menu',
+      closeMenu: 'Close navigation menu',
+      language: 'Language',
+      theme: 'Appearance',
     },
     hero: {
       callStudio: 'Call Studio',
@@ -356,6 +364,10 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       cart: 'Кошик',
       lightMode: 'Увімкнути світлу тему',
       darkMode: 'Увімкнути темну тему',
+      openMenu: 'Відкрити меню навігації',
+      closeMenu: 'Закрити меню навігації',
+      language: 'Мова',
+      theme: 'Оформлення',
     },
     hero: {
       callStudio: 'Подзвонити',
@@ -515,6 +527,10 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       cart: 'Кошык',
       lightMode: 'Уключыць светлую тэму',
       darkMode: 'Уключыць цёмную тэму',
+      openMenu: 'Адкрыць меню навігацыі',
+      closeMenu: 'Закрыць меню навігацыі',
+      language: 'Мова',
+      theme: 'Афармленне',
     },
     hero: {
       callStudio: 'Патэлефанаваць',

@@ -236,6 +236,7 @@ export const HeroBrandShowcase: React.FC<HeroBrandShowcaseProps> = ({
   }, [mode, isDark]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -252,8 +253,10 @@ export const HeroBrandShowcase: React.FC<HeroBrandShowcaseProps> = ({
   return (
     <div
       ref={containerRef}
-      onPointerEnter={() => {
-        hoverBoostRef.current = 1;
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') {
+          hoverBoostRef.current = 1;
+        }
       }}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
@@ -284,7 +287,7 @@ export const HeroBrandShowcase: React.FC<HeroBrandShowcaseProps> = ({
       ) : (
         <div className="relative w-full max-w-[520px] flex flex-col items-center justify-center">
           {/* Transparent borderless canvas floating over ambient CAD blueprints */}
-          <div className="relative w-full h-[250px] sm:h-[310px] lg:h-[350px] [@media(max-height:520px)]:h-[165px] min-h-[145px] flex items-center justify-center">
+          <div className="relative w-full h-[205px] sm:h-[300px] lg:h-[350px] [@media(max-height:520px)]:h-[160px] min-h-[145px] flex items-center justify-center">
             <canvas
               ref={canvasRef}
               aria-hidden="true"
@@ -309,7 +312,7 @@ export const HeroBrandShowcase: React.FC<HeroBrandShowcaseProps> = ({
                   </span>
                 ) : null}
               </div>
-              <p className="mt-2.5 text-xs sm:text-sm font-medium tracking-wide text-slate-600 dark:text-slate-300 [@media(max-height:520px)]:hidden">
+              <p className="mt-2 text-xs sm:text-sm font-medium tracking-wide text-slate-600 dark:text-slate-300 [@media(max-height:520px)]:hidden">
                 {tagline}
               </p>
             </div>
@@ -317,14 +320,14 @@ export const HeroBrandShowcase: React.FC<HeroBrandShowcaseProps> = ({
         </div>
       )}
 
-      {/* Compact interactive specialty quick-jump buttons */}
-      <div className="mt-3 [@media(max-height:520px)]:mt-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-[540px] [@media(max-height:520px)]:pr-14">
+      {/* Compact interactive specialty quick-jump buttons: horizontal swipe rail on mobile, centered wrap on sm+ */}
+      <div className="mt-2.5 sm:mt-3 [@media(max-height:520px)]:mt-2 w-full max-w-[540px] flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar snap-x py-1 [@media(max-height:520px)]:pr-14">
         {CATALOG_CATEGORIES.map((category) => (
           <button
             key={category}
             type="button"
             onClick={() => onSelectCategory(category)}
-            className="whitespace-nowrap shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-900/[0.05] dark:bg-white/[0.06] hover:bg-[#2563EB] hover:text-white dark:hover:bg-[#22D3EE] dark:hover:text-slate-950 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#22D3EE]"
+            className="snap-start whitespace-nowrap shrink-0 min-h-[38px] sm:min-h-[32px] rounded-lg sm:rounded-md px-3 sm:px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-900/[0.06] dark:bg-white/[0.07] hover:bg-[#2563EB] hover:text-white dark:hover:bg-[#22D3EE] dark:hover:text-slate-950 active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#22D3EE]"
           >
             {localizeCategory(category, lang)}
           </button>
